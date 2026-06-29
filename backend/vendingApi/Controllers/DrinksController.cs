@@ -50,7 +50,7 @@ namespace VendingApi.Controllers
         /// <returns></returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Price,Count")] Drink drink)
+        public async Task<IActionResult> Create([Bind("Id,Name,Price,Count, ")] Drink drink)
         {
             if (ModelState.IsValid)
             {
