@@ -1,0 +1,6 @@
+@vendingApi_HostAddress = http://localhost:5153
+
+GET {{vendingApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
