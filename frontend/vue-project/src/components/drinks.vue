@@ -1,5 +1,4 @@
 <script setup>
-//import CoinPanel from "./coinPanel.vue";
 import { ref, onMounted } from "vue";
 import apiClient from "@/plugins/api";
 
@@ -56,81 +55,117 @@ onMounted(() => {
       padding: 20px;
     "
   >
-    <!--
-<CoinPanel v-model="totalInserted" />
-    -->
     <!--Монеты-->
-    <section>
+    <section style="margin-top: 30px">
       <h2>Внесите монеты</h2>
       <p v-if="isLoading">Загрузка монет с сервера...</p>
       <p v-if="statusMessage" style="color: blue">{{ statusMessage }}</p>
-      <div :style="{ display: flex }">
-        <div
-          v-for="coin in coins"
-          :key="coin.id"
-          :style="{
-            display: inline - block,
-          }"
-        >
+
+      <div class="coin-block">
+        <div class="coin-panel" v-for="coin in coins" :key="coin.id">
           <button
+            class="coin-nominal"
+            :disabled="coin.isBlocked"
             @click="insertCoin(coin)"
             :style="{
-              backgroundColor: coin.isBlocked ? 'lightgray' : 'white',
-              marginRight: '10px',
-              padding: '20px',
+              backgroundColor: coin.isBlocked ? '#d3d3d3' : '#ffffff',
               cursor: coin.isBlocked ? 'not-allowed' : 'pointer',
             }"
           >
             {{ coin.denomination }} руб.
           </button>
-          <span>осталось {{ coin.count }} </span>
+          <span
+            :style="{ fontSize: '1em', marginBottom: '12px', color: '#555' }"
+          >
+            осталось {{ coin.count }}
+          </span>
         </div>
       </div>
+      <p>
+        <label>Внесено: {{ totalInserted }} руб.</label>
+      </p>
 
-      <p>Внесено: {{ totalInserted }} руб.</p>
-    </section>
-    <!-- Напитки -->
-    <section style="margin-top: 30px">
+      <!-- Напитки -->
+
       <h2>Доступные напитки</h2>
-      <p v-if="isLoading">Загрузка напитков с сервера...</p>
-      <p v-if="statusMessage" style="color: blue">{{ statusMessage }}</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 20px">
-        <div
-          v-for="drink in drinks"
-          :key="drink.id"
-          style="
-            border: 1px solid #ccc;
-            padding: 10px;
-            width: 150px;
-            text-align: center;
-            cursor: pointer;
-          "
+
+      <ul class="drink-list" v-for="drink in drinks" :key="drink.id">
+        <li
+          class="drink-item"
           :style="{
             opacity: drink.count === 0 || drink.price > totalInserted ? 0.5 : 1,
           }"
           @click="buyDrink(drink, coins)"
         >
-          <img
-            :src="drink.image"
-            alt=""
-            style="width: 100px; height: 100px; object-fit: contain"
-          />
-          <h3>{{ drink.name }}</h3>
-          <p>Цена: {{ drink.price }} руб.</p>
-          <p>Остаток: {{ drink.count }}</p>
-        </div>
-      </div>
-    </section>
+          <!-- Блок с изображением и кнопкой -->
+          <div class="left-block">
+            <img
+              v-if="drink.image"
+              :src="`data:image/png;base64,${drink.image}`"
+            />
+          </div>
 
-    <!-- Сдача -->
-    <section style="margin-top: 30px">
-      <h2>Сдача</h2>
+          <!-- Информация и управление -->
+          <div class="right-block">
+            <div class="drink-info">
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="count">Наименование:</label>
+                  <input
+                    :disabled="isName"
+                    id="count"
+                    type="text"
+                    placeholder="Количество"
+                    class="price-drink"
+                    v-model="drink.name"
+                  />
+                </div>
+              </div>
+
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="count">Количество:</label>
+                  <input
+                    :disabled="true"
+                    id="count"
+                    type="number"
+                    min="0"
+                    placeholder="Количество"
+                    class="price-drink"
+                    v-model="drink.count"
+                  />
+                </div>
+                <div class="input-group">
+                  <label for="price">Цена:</label>
+                  <input
+                    :disabled="true"
+                    id="price"
+                    type="number"
+                    min="0"
+                    placeholder="Цена"
+                    class="price-drink"
+                    v-model="drink.price"
+                  />
+                </div>
+                <div class="input-group"></div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Сдача -->
       <div>
-        <p v-if="changeAmount === 0">Нет сдачи</p>
-        <p v-if="changeAmount !== 0">
-          Сдача: {{ changeAmount }}
-          <button @click="getChange(coins)">Выдать сдачу</button>
-        </p>
+        <h2>Сдача</h2>
+        <div>
+          <p v-if="changeAmount === 0"><label>Нет сдачи</label></p>
+          <p v-if="changeAmount !== 0">
+            <label>Сдача: {{ changeAmount }}</label>
+            <button @click="getChange(coins)">
+              <label>Выдать сдачу</label>
+            </button>
+          </p>
+        </div>
       </div>
     </section>
   </div>
@@ -197,4 +232,4 @@ export default {
   },
 };
 </script>
-<style scoped></style>
+<style></style>

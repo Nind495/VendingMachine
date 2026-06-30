@@ -32,16 +32,6 @@ const fetchCoins = async () => {
     isLoading.value = false;
   }
 };
-
-/*Переменные для блокирования кнопок */
-const isSaveButtom = ref(true);
-const isDeleteButtom = ref(false);
-const isEditButtom = ref(false);
-
-const isCount = ref(true);
-const isName = ref(true);
-const isPrice = ref(true);
-
 onMounted(() => {
   fetchDrink();
   fetchCoins();
@@ -65,8 +55,6 @@ const handleFileUpload = (event) => {
 
 /** Методы */
 async function addDrink() {
-  isSaveButtom.value = true;
-
   try {
     const dataToSend = new FormData();
     dataToSend.append("Name", newDrink.name);
@@ -81,13 +69,11 @@ async function addDrink() {
         },
       })
       .then((drink) => {
-        //drink.image = drink.data.image;
         return drinks.value.push(drink.data);
       });
   } catch (error) {
     statusMessage.value = "Не удалось загрузить данные с сервера";
   } finally {
-    isSaveButtom.value = false;
     newDrink.name = "";
     newDrink.count = 0;
     newDrink.price = 0;
@@ -97,13 +83,10 @@ async function addDrink() {
 async function deleteDrink(drink) {
   apiClient.delete("/Drinks/" + drink.id).then(() => {
     const index = drinks.value.findIndex((item) => item.id === drink.id);
-
-    // Если элемент найден (индекс не равен -1), удаляем его
     if (index !== -1) {
       drinks.value.splice(index, 1);
     }
   });
-  function update(drink) {}
 }
 
 async function decreaseCount(coin) {
@@ -127,9 +110,17 @@ async function increaseCount(coin) {
     coin.count = save;
   }
 }
+
+async function saveDrink(drink) {
+  try {
+    apiClient.put("/Drinks/", drink);
+  } catch (error) {}
+}
+
 async function saveCoinBloked(coin) {
   const isBlockedOld = coin.isBlocked;
   try {
+    apiClient.post("/Coins", coin);
   } catch (error) {
     coin.isBlocked = isBlockedOld;
   }
@@ -154,7 +145,6 @@ const totalInserted = ref(0);
             <div class="input-group">
               <label for="count">Наименование:</label>
               <input
-                :disabled="isName"
                 id="count"
                 type="text"
                 placeholder="Количество"
@@ -168,7 +158,6 @@ const totalInserted = ref(0);
             <div class="input-group">
               <label for="count">Количество:</label>
               <input
-                :disabled="isCount"
                 id="count"
                 type="number"
                 min="0"
@@ -180,7 +169,6 @@ const totalInserted = ref(0);
             <div class="input-group">
               <label for="price">Цена:</label>
               <input
-                :disabled="isPrice"
                 id="price"
                 type="number"
                 min="0"
@@ -191,18 +179,7 @@ const totalInserted = ref(0);
             </div>
             <div class="input-group">
               <div class="buttons">
-                <button
-                  :disabled="isSaveButtom"
-                  @click="decreaseQuantity(this)"
-                >
-                  Сохранить
-                </button>
-                <button
-                  :disabled="isEditButtom"
-                  @click="decreaseQuantity(this)"
-                >
-                  Изменить
-                </button>
+                <button @click="saveDrink(drink)">Сохранить</button>
                 <button @click="deleteDrink(drink)">Удалить</button>
               </div>
             </div>
@@ -246,6 +223,7 @@ const totalInserted = ref(0);
       placeholder="Ссылка на картинку"
       type="file"
       @change="handleFileUpload"
+      accept=".png"
       required
     />
     <button @click="addDrink()">Добавить напиток</button>

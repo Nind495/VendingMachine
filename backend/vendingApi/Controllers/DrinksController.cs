@@ -30,18 +30,32 @@ namespace VendingApi.Controllers
             return await _context.Drinks.ToListAsync();
         }
 
-        [HttpPut]
-        [Route("api/Drinks")]
+        [HttpPatch]
+        [Route("api/Drinks/Count")]
         public async Task<IActionResult> UpdateCoinList([FromBody] Drink updateDrink)
         {
             var bdDrink = _context.Drinks.Find(updateDrink.Id);
             if (bdDrink == null) return BadRequest();
             bdDrink.Count = updateDrink.Count;
+
             _context.Drinks.Update(bdDrink);
             _context.SaveChanges();
             return NoContent();
         }
 
+        [HttpPut]
+        [Route("api/Drinks")]
+        public async Task<IActionResult> UpdateCoin([FromBody] Drink updateDrink)
+        {
+            var bdDrink = _context.Drinks.Find(updateDrink.Id);
+            if (bdDrink == null) return BadRequest();
+            bdDrink.Count = updateDrink.Count;
+            bdDrink.Price = updateDrink.Price;
+            bdDrink.Name = updateDrink.Name;
+            _context.Drinks.Update(bdDrink);
+            _context.SaveChanges();
+            return NoContent();
+        }
 
         /// <summary>
         /// Создание напитка.

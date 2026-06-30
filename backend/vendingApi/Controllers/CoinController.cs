@@ -33,6 +33,8 @@ namespace VendingApi.Controllers
            var bdCoin = _context.Coins.Find(UpdateCoin.Id);
            if (bdCoin == null) return BadRequest();
             bdCoin.Count = UpdateCoin.Count;
+            bdCoin.IsBlocked = UpdateCoin.IsBlocked;
+
             _context.Coins.Update(bdCoin);
             _context.SaveChanges();
             return NoContent(); 
@@ -51,12 +53,6 @@ namespace VendingApi.Controllers
             }
             _context.SaveChanges();
             return NoContent();
-        }
-
-
-        public bool IsBlockCoin (int nomination)
-        {
-            return false;
         }
     }
 }
