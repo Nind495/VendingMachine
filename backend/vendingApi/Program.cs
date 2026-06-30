@@ -22,12 +22,6 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<RepositoryContext>();
     db.Database.EnsureDeleted();
     db.Database.EnsureCreated();
-  
-    if (!db.Drinks.Any())
-    {
-        Drink drink = new Drink { Name = "test", Count = 15, Price = 67 };
-        db.Drinks.Add(drink);
-    }
 
     if (!db.Coins.Any())
     {

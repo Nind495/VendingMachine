@@ -1,4 +1,6 @@
-﻿namespace VendingApi.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace VendingApi.Models
 {
     public class Coin
     {
@@ -12,6 +14,8 @@
         /// </summary>
         public int Denomination { get; set; }
 
+        [Required]
+        [Range(0, int.MaxValue)]
         /// <summary>
         /// Количество.
         /// </summary>
