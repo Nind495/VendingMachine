@@ -25,6 +25,8 @@ namespace VendingApi.Models
         /// </summary>
         public int Count { get; set; }
 
-        public ImageModel? Image { get; set; }
+        //public byte[] FileData { get; set; }
+
+        public byte[]? Image { get; set; }
     }
 }

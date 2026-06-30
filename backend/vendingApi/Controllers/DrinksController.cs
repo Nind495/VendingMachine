@@ -49,16 +49,42 @@ namespace VendingApi.Controllers
         /// <param name="drink"></param>
         /// <returns></returns>
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Price,Count, ")] Drink drink)
+        [Route("api/Drinks/Create")]
+        public async Task<IActionResult> Create([FromForm] DrinkDto dto)
         {
-            if (ModelState.IsValid)
+
+            // 1. Проверяем валидность модели (аннотации данных в DrinkDto)
+            if (!ModelState.IsValid)
             {
-                _context.Add(drink);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return BadRequest(ModelState);
             }
-            return View(drink);
+
+            // 2. Проверяем, передан ли файл
+            if (dto.File == null || dto.File.Length == 0)
+            {
+                return BadRequest("Файл не выбран или пуст.");
+            }
+
+            // 3. Читаем файл в массив байт
+            using var memoryStream = new MemoryStream();
+            await dto.File.CopyToAsync(memoryStream);
+            byte[] fileBytes = memoryStream.ToArray();
+
+            // 4. Создаем сущность и маппим данные
+            var drink = new Drink
+            {
+                Name = dto.Name,
+                Count = dto.Count,
+                Image = fileBytes,
+                Price = dto.Price
+            };
+
+            // 5. Сохраняем в базу данных
+            _context.Drinks.Add(drink);
+            await _context.SaveChangesAsync();
+
+            // 6. Вместо NoContent лучше возвращать CreatedAtAction или Id созданного объекта
+            return CreatedAtAction(nameof(Create), new { id = drink.Id }, drink);
         }
 
         /// <summary>
@@ -117,6 +143,8 @@ namespace VendingApi.Controllers
         }
 
         // GET: Drinks/Delete/5
+        [HttpDelete]
+        [Route("api/Drinks/{id}")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -131,7 +159,18 @@ namespace VendingApi.Controllers
                 return NotFound();
             }
 
-            return View(drink);
+           
+            if (drink != null)
+            {
+                _context.Drinks.Remove(drink);
+            } else
+            {
+                return NotFound();
+            }
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
         // POST: Drinks/Delete/5

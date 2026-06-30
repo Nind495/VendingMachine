@@ -17,7 +17,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-/*using (var scope = app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RepositoryContext>();
     db.Database.EnsureDeleted();
@@ -42,8 +42,7 @@ var app = builder.Build();
     }
 
     db.SaveChanges();
-}*/
-
+}
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

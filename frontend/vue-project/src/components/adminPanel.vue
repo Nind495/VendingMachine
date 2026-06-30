@@ -1,7 +1,10 @@
 <script setup>
-import { ref, onMounted } from "vue";
+apiClient;
+import { ref, reactive, onMounted } from "vue";
 import apiClient from "@/plugins/api";
 const drinks = ref([]);
+const coins = ref([]);
+
 const isLoading = ref(true);
 const statusMessage = ref("");
 const fetchDrink = async () => {
@@ -17,397 +20,266 @@ const fetchDrink = async () => {
   }
 };
 
+const fetchCoins = async () => {
+  try {
+    isLoading.value = true;
+    const response = await apiClient.get("/coins");
+    coins.value = response.data;
+    console.log("Загруженные монеты:", coins.value);
+  } catch (error) {
+    statusMessage.value = "Не удалось загрузить данные с сервера";
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+/*Переменные для блокирования кнопок */
+const isSaveButtom = ref(true);
+const isDeleteButtom = ref(false);
+const isEditButtom = ref(false);
+
+const isCount = ref(true);
+const isName = ref(true);
+const isPrice = ref(true);
+
 onMounted(() => {
   fetchDrink();
+  fetchCoins();
 });
-</script>
+const newDrink = reactive({
+  name: "",
+  price: 0,
+  count: 0,
+  image: null,
+  file: null,
+});
 
-<script>
-import { ref } from "vue";
+/** для загрузки иконки */
+
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    newDrink.file = file;
+  }
+};
+
+/** Методы */
+async function addDrink() {
+  isSaveButtom.value = true;
+
+  try {
+    const dataToSend = new FormData();
+    dataToSend.append("Name", newDrink.name);
+    dataToSend.append("Price", newDrink.price);
+    dataToSend.append("Count", newDrink.count);
+    dataToSend.append("File", newDrink.file);
+
+    await apiClient
+      .post("/Drinks/Create", dataToSend, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((drink) => {
+        //drink.image = drink.data.image;
+        return drinks.value.push(drink.data);
+      });
+  } catch (error) {
+    statusMessage.value = "Не удалось загрузить данные с сервера";
+  } finally {
+    isSaveButtom.value = false;
+    newDrink.name = "";
+    newDrink.count = 0;
+    newDrink.price = 0;
+    newDrink.image = null;
+  }
+}
+async function deleteDrink(drink) {
+  apiClient.delete("/Drinks/" + drink.id).then(() => {
+    const index = drinks.value.findIndex((item) => item.id === drink.id);
+
+    // Если элемент найден (индекс не равен -1), удаляем его
+    if (index !== -1) {
+      drinks.value.splice(index, 1);
+    }
+  });
+  function update(drink) {}
+}
+
+async function decreaseCount(coin) {
+  if (coin.count > 0) {
+    try {
+      const save = coin.count;
+      coin.count--;
+      apiClient.post("/Coins", coin);
+    } catch (error) {
+      coin.count = save;
+    }
+  }
+}
+
+async function increaseCount(coin) {
+  try {
+    const save = coin.count;
+    coin.count++;
+    apiClient.post("/Coins", coin);
+  } catch (error) {
+    coin.count = save;
+  }
+}
+async function saveCoinBloked(coin) {
+  const isBlockedOld = coin.isBlocked;
+  try {
+  } catch (error) {
+    coin.isBlocked = isBlockedOld;
+  }
+}
 
 const totalInserted = ref(0);
-export default {
-  data() {
-    return {
-      denominations: [10, 5, 2, 1],
-      totalInserted: 0,
-      changeAmount: 0,
-      coins: [],
-      drinks: [],
-    };
-  },
-  methods: {
-    addDrink() {
-      alert();
-    },
-  },
-};
 </script>
 <template>
-  {{ drinks }}
-
   <h2>Список напитков</h2>
-  <ul class="drink-list" id="drinkList">
+  <ul class="drink-list" v-for="drink in drinks" :key="drink.id">
     <li class="drink-item">
       <!-- Блок с изображением и кнопкой -->
       <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
+        <img v-if="drink.image" :src="`data:image/png;base64,${drink.image}`" />
         <button>Загрузить</button>
       </div>
 
       <!-- Информация и управление -->
       <div class="right-block">
         <div class="drink-info">
-          <h4>Кола</h4>
-          <p>Количество: <span class="quantity">2</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-    <li class="drink-item">
-      <!-- Блок с изображением и кнопкой -->
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="count">Наименование:</label>
+              <input
+                :disabled="isName"
+                id="count"
+                type="text"
+                placeholder="Количество"
+                class="price-drink"
+                v-model="drink.name"
+              />
+            </div>
+          </div>
 
-      <!-- Информация и управление -->
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Кола</h4>
-          <p>Количество: <span class="quantity">2</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-    <li class="drink-item">
-      <!-- Блок с изображением и кнопкой -->
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
-
-      <!-- Информация и управление -->
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Кола</h4>
-          <p>Количество: <span class="quantity">2</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-    <li class="drink-item">
-      <!-- Блок с изображением и кнопкой -->
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
-
-      <!-- Информация и управление -->
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Кола</h4>
-          <p>Количество: <span class="quantity">2</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-
-    <!-- Второй напиток -->
-    <li class="drink-item">
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
-
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Лимонад</h4>
-          <p>Количество: <span class="quantity">3</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-    <!-- Второй напиток -->
-    <li class="drink-item">
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
-
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Лимонад</h4>
-          <p>Количество: <span class="quantity">3</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
-        </div>
-      </div>
-    </li>
-    <!-- Второй напиток -->
-    <li class="drink-item">
-      <div class="left-block">
-        <img src="https://via.placeholder.com/80" />
-        <button>Загрузить</button>
-      </div>
-
-      <div class="right-block">
-        <div class="drink-info">
-          <h4>Лимонад</h4>
-          <p>Количество: <span class="quantity">3</span></p>
-        </div>
-        <div class="buttons">
-          <button onclick="decreaseQuantity(this)">+</button>
-          <button onclick="decreaseQuantity(this)">-</button>
-          <button onclick="deleteDrink(this)">Удалить</button>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="count">Количество:</label>
+              <input
+                :disabled="isCount"
+                id="count"
+                type="number"
+                min="0"
+                placeholder="Количество"
+                class="price-drink"
+                v-model="drink.count"
+              />
+            </div>
+            <div class="input-group">
+              <label for="price">Цена:</label>
+              <input
+                :disabled="isPrice"
+                id="price"
+                type="number"
+                min="0"
+                placeholder="Цена"
+                class="price-drink"
+                v-model="drink.price"
+              />
+            </div>
+            <div class="input-group">
+              <div class="buttons">
+                <button
+                  :disabled="isSaveButtom"
+                  @click="decreaseQuantity(this)"
+                >
+                  Сохранить
+                </button>
+                <button
+                  :disabled="isEditButtom"
+                  @click="decreaseQuantity(this)"
+                >
+                  Изменить
+                </button>
+                <button @click="deleteDrink(drink)">Удалить</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </li>
   </ul>
+
   <h2>Добавление напитка</h2>
-  <div>
-    <input placeholder="Имя напитка" required />
+  <div class="drink-add-panel">
+    <label>Наименование</label>
+    <input
+      name="Name"
+      type="text"
+      placeholder="Имя напитка"
+      required
+      v-model="newDrink.name"
+    />
+    <label>Количество</label>
     <input
       name="Count"
       type="number"
       min="1"
       placeholder="Количество"
       required
+      v-model="newDrink.count"
     />
-    <input name="Image" placeholder="Ссылка на картинку" type="file" required />
-    <button @click="addDrink">Добавить напиток</button>
+    <label>Цена</label>
+    <input
+      name="Price"
+      type="number"
+      min="0"
+      placeholder="Цена"
+      required
+      v-model="newDrink.price"
+    />
+    <label>Иконка</label>
+    <input
+      name="Image"
+      placeholder="Ссылка на картинку"
+      type="file"
+      @change="handleFileUpload"
+      required
+    />
+    <button @click="addDrink()">Добавить напиток</button>
+  </div>
+  <h2>Список монет</h2>
+
+  <div class="coin-block">
+    <div class="coin-panel" v-for="coin in coins" :key="coin.id">
+      <button
+        class="coin-nominal"
+        :disabled="true"
+        @click="insertCoin(coin)"
+        :style="{
+          backgroundColor: coin.isBlocked ? '#d3d3d3' : '#ffffff',
+          cursor: coin.isBlocked ? 'not-allowed' : 'pointer',
+        }"
+      >
+        {{ coin.denomination }} руб.
+      </button>
+      <span :style="{ fontSize: '1em', marginBottom: '12px', color: '#555' }">
+        осталось {{ coin.count }}
+      </span>
+      <div :style="{ display: 'flex', gap: '10px' }">
+        <button @click="decreaseCount(coin)" class="increase-button">-</button>
+        <button @click="increaseCount(coin)" class="increase-button">+</button>
+        <input type="checkbox" v-model="coin.isBlocked" />
+        <button class="save-button" @click="saveCoinBloked(coin)">
+          Сохранить
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 <style>
-/* Общий стиль списка */
-.drink-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto;
-  max-width: 1000px; /* ширина чтобы разместить 3 блока */
-  display: flex;
-  flex-wrap: wrap; /* переносить блоки при нехватке места */
-  gap: 15px; /* промежутки между блоками */
-}
-
-/* Стиль для каждого элемента */
-.drink-item {
-  display: flex;
-  align-items: flex-start;
-  padding: 15px;
-  border: 1px solid #ccc;
-  margin-bottom: 15px;
-  background: #fff;
-  border-radius: 8px;
-  flex: 1 1 1; /* ширина 3 блока + отступы */
-  min-width: 250px; /* минимальная ширина для комфортного отображения */
-  box-sizing: border-box;
-
-  /* Анимация при наведении */
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-/* При наведении — эффект подчеркнуть */
-.drink-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transform: translateY(-2px);
-  background-color: #f0f8ff;
-}
-
-/* Блок с изображением и кнопкой */
-.left-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-right: 25px;
-
-  /* Анимация появления */
-  transition: all 0.3s ease;
-}
-
-.left-block img {
-  margin-bottom: 10px;
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 8px;
-
-  /* плавный эффект при наведении */
-  transition: transform 0.3s ease;
-}
-
-.left-block:hover img {
-  transform: scale(1.1);
-}
-
-/* Стиль для кнопки "Загрузить" */
-.left-block button {
-  padding: 6px 12px;
-  border: none;
-  background-color: #4caf50;
-  color: white;
-  border-radius: 4px;
-  cursor: pointer;
-
-  /* эффект при наведении */
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-.left-block button:hover {
-  background-color: #45a049;
-  transform: scale(1.05);
-}
-
-/* Блок справа с информацией */
-.right-block {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-/* Заголовок и параграф */
-.drink-info h4 {
-  margin: 0 0 8px;
-  color: #333;
-  transition: color 0.3s ease;
-}
-
-.drink-info p {
-  margin: 0;
-  font-size: 14px;
-  color: #555;
-}
-
-/* Кнопки управления */
-.buttons {
-  display: flex;
-  gap: 12px;
-  margin-top: 10px;
-  justify-content: flex-end;
-}
-
-.buttons button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-/* Различные цвета для кнопок */
-.buttons button:nth-child(1) {
-  background-color: #2196f3;
-  color: white;
-}
-
-.buttons button:nth-child(1):hover {
-  background-color: #0b7dda;
-  transform: scale(1.05);
-}
-
-.buttons button:nth-child(2) {
-  background-color: #f44336;
-  color: white;
-}
-
-.buttons button:nth-child(2):hover {
-  background-color: #da190b;
-  transform: scale(1.05);
-}
-
-.buttons button:nth-child(3) {
-  background-color: #9e9e9e;
-  color: white;
-}
-
-.buttons button:nth-child(3):hover {
-  background-color: #757575;
-  transform: scale(1.05);
-}
-
-h2 {
-  font-family: "Arial Rounded MT Bold", Arial, sans-serif; /* красивый шрифт */
-  font-size: 28px; /* больше размер */
-  background: linear-gradient(90deg, #ff7e5f, #feb47b); /* градиент */
-  -webkit-background-clip: text; /* для Chrome/Safari */
-  background-clip: text;
-  color: transparent; /* чтобы показывался градиент */
-  font-weight: bold;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* тень текста */
-  padding: 10px 0;
-  margin-bottom: 20px;
-  text-align: center;
-  transition: all 0.3s ease;
-}
-
-h2:hover {
-  transform: scale(1.05);
-  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4);
-}
-
-/* Ограничиваем ширину списка и центрируем */
-.drink-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto; /* центрируем по горизонтали */
-  max-width: 800px; /* или по желанию, например, 900px */
-  width: 100%;
-}
-
-/* Для формы добавим аналогичные ограничения */
-form {
-  max-width: 800px;
-  width: 100%;
-  margin: 20px auto; /* центрируем и добавляем отступ */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-form input {
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-  font-size: 1rem;
-}
-
-form button {
-  padding: 8px;
-  border: none;
-  background-color: #4caf50;
-  color: white;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: background-color 0.3s ease;
-}
-
-form button:hover {
-  background-color: #45a049;
-}
+@import "./../assets/drinks.css";
+@import "./../assets//coin.css";
 </style>

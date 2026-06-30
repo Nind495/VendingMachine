@@ -1,0 +1,48 @@
+div.coin-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 8px;
+  background-color: rgb(249, 249, 249);
+}
+button.save-button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-width: medium;
+  border-style: none;
+  border-color: currentcolor;
+  border-image: initial;
+  background-color: rgb(46, 158, 158);
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+button.increase-button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-width: medium;
+  border-style: none;
+  border-color: currentcolor;
+  border-image: initial;
+  background-color: rgb(76, 175, 80);
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+div.coin-block {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+div.coin-block div.coin-panel button.coin-nominal {
+  background-color: rgb(255, 255, 255);
+  border-radius: 8px;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  font-size: 1.2em;
+  transition: background-color 0.3s, transform 0.2s;
+}
