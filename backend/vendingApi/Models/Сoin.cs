@@ -9,6 +9,7 @@ namespace VendingApi.Models
         /// </summary>
         public int Id { get; set; }
 
+        [Length(0, 1000)]
         /// <summary>
         /// Номинал.
         /// </summary>

@@ -1,26 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VendingApi.Contexts;
-using VendingApi.Models;
-
-namespace VendingApi.Controllers
+﻿namespace VendingApi.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.EntityFrameworkCore;
+    using VendingApi.Contexts;
+    using VendingApi.Models;
+
     /// <summary>
     /// Контроллер напитков.
     /// </summary>
     public class DrinksController : Controller
     {
-        private readonly RepositoryContext _context;
+        private readonly RepositoryContextMSSQL _context;
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="DrinksController"/> class.
         /// Конструктор контроллера напитков.
         /// </summary>
         /// <param name="context">DB context.</param>
-        public DrinksController(RepositoryContext context)
+        public DrinksController(RepositoryContextMSSQL context)
         {
             _context = context;
         }
@@ -75,7 +72,7 @@ namespace VendingApi.Controllers
         /// <summary>
         /// Создание напитка.
         /// </summary>
-        /// <param name="drink">Напиток</param>
+        /// <param name="dto">Напиток dto.</param>
         /// <returns></returns>
         [HttpPost]
         [Route("api/Drinks/Create")]

@@ -1,10 +1,13 @@
 
+using Microsoft.EntityFrameworkCore;
 using VendingApi.Contexts;
 using VendingApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<RepositoryContext>();
+
+var connectionString = builder.Configuration.GetConnectionString("MssqlConnection");
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowVueApp", policy =>
@@ -14,12 +17,14 @@ builder.Services.AddCors(options =>
                .AllowAnyMethod();
     });
 });
+builder.Services.AddDbContext<RepositoryContextMSSQL>(options =>
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<RepositoryContext>();
+    var db = scope.ServiceProvider.GetRequiredService<RepositoryContextMSSQL>();
     db.Database.EnsureDeleted();
     db.Database.EnsureCreated();
 
