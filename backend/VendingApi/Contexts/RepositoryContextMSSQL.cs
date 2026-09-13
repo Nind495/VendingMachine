@@ -8,15 +8,29 @@
     /// </summary>
     public class RepositoryContextMSSQL : DbContext
     {
-        private readonly string connectionString = string.Empty;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="RepositoryContextMSSQL"/> class.
         /// </summary>
-        /// <param name="connectionString">Connection string.</param>
-        public RepositoryContextMSSQL(DbContextOptions<RepositoryContextMSSQL> options)
-            : base(options)
+        /// <param name="configuration">Configuration.</param>
+        public RepositoryContextMSSQL(IConfiguration configuration)
         {
+            _configuration = configuration;
+        }
+
+        private readonly IConfiguration _configuration;
+
+        /// <inheritdoc/>
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            string? connectionString = _configuration.GetConnectionString("MssqlConnection");
+            if (connectionString == null)
+            {
+                return;
+            }
+
+            optionsBuilder
+                .UseSqlServer(connectionString)
+                .EnableSensitiveDataLogging();
         }
 
         /// <summary>

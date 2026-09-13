@@ -1,11 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace VendingApi.Models
+﻿namespace VendingApi.Models
 {
+    using System.ComponentModel.DataAnnotations;
+
     public class Coin
     {
         /// <summary>
-        /// id
+        /// id.
         /// </summary>
         public int Id { get; set; }
 

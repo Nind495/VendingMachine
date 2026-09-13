@@ -11,8 +11,8 @@
     /// Контроллер для управления монетами.
     /// </summary>
     [ApiController]
-    [Route("api/coins")] // В REST принято использовать существительные во множественном числе и нижнем регистре
-    public class CoinsController : ControllerBase // Наследуемся от ControllerBase для REST API
+    [Route("api/coins")]
+    public class CoinsController : ControllerBase
     {
         private readonly RepositoryContextMSSQL _context;
 
@@ -36,7 +36,7 @@
                 .OrderByDescending(p => p.Denomination)
                 .ToListAsync();
 
-            return Ok(coins); // Возвращаем 200 OK со списком данных
+            return Ok(coins);
         }
 
         /// <summary>
@@ -48,7 +48,6 @@
         [HttpPut("{id:int}")] // ID передается в URL: api/coins/5
         public async Task<IActionResult> UpdateCoin(int id, [FromBody] Coin updateCoin)
         {
-            // Для безопасности проверяем, совпадает ли ID из URL с ID в теле запроса
             if (id != updateCoin.Id)
             {
                 return BadRequest("ID в URL не совпадает с ID в теле запроса.");
@@ -64,7 +63,7 @@
             dbCoin.IsBlocked = updateCoin.IsBlocked;
 
             _context.Coins.Update(dbCoin);
-            await _context.SaveChangesAsync(); // Используем асинхронное сохранение
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }

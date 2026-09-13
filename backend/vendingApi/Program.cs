@@ -1,10 +1,12 @@
-
 using Microsoft.EntityFrameworkCore;
 using VendingApi.Contexts;
 using VendingApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var connectionString = builder.Configuration.GetConnectionString("MssqlConnection");
 
@@ -45,6 +47,8 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
@@ -52,6 +56,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 app.UseCors("AllowVueApp");
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
